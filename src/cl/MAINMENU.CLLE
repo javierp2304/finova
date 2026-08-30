@@ -1,0 +1,78 @@
+ /* MAINMENU - Interactive Application Entry Menu                   */
+ /* ---------------------------------------------------------------  */
+             PGM
+
+             DCLPRCOPT  DFTACTGRP(*YES)
+
+             DCL        VAR(&OPTION)    TYPE(*CHAR) LEN(1)
+             DCL        VAR(&CUSTID)    TYPE(*DEC)  LEN(7 0)
+             DCL        VAR(&LOANID)    TYPE(*DEC)  LEN(10 0)
+             DCL        VAR(&PAYID)     TYPE(*DEC)  LEN(10 0)
+             DCL        VAR(&PAYAMT)    TYPE(*DEC)  LEN(15 2)
+             DCL        VAR(&DATE)      TYPE(*CHAR) LEN(10)
+             DCL        VAR(&STMTMONTH) TYPE(*CHAR) LEN(7)
+             DCL        VAR(&FILTERTXT) TYPE(*CHAR) LEN(60)
+             DCL        VAR(&RETCD)     TYPE(*CHAR) LEN(1)
+             DCL        VAR(&MSGKEY)    TYPE(*CHAR) LEN(4)
+
+ MAINLOOP:
+             SNDUSRMSG  MSG('Select: 1=Customers 2=Loans +
+                             3=Payment 4=Statement X=Exit') +
+                        MSGTYPE(*INQ) +
+                        VALUES('1' '2' '3' '4' 'X') +
+                        MSGRPY(&OPTION)
+             MONMSG     MSGID(CPF0000)
+
+             IF         COND(&OPTION *EQ '1') THEN(DO)
+               SNDUSRMSG MSG('Customer ID (7 digits):') +
+                         MSGTYPE(*INQ) MSGRPY(&DATE)
+               MONMSG MSGID(CPF0000)
+               CALL       PGM(CUSTMNT) PARM('I' &CUSTID)
+               MONMSG     MSGID(CPF0000)
+             ENDDO
+
+             ELSE DO
+             IF         COND(&OPTION *EQ '2') THEN(DO)
+               SNDUSRMSG MSG('Loan ID:') MSGTYPE(*INQ) MSGRPY(&DATE)
+               MONMSG MSGID(CPF0000)
+               CALL       PGM(LOANMST) PARM(&LOANID 'I')
+               MONMSG     MSGID(CPF0000)
+             ENDDO
+
+             ELSE DO
+             IF         COND(&OPTION *EQ '3') THEN(DO)
+               SNDUSRMSG MSG('Payment ID:') MSGTYPE(*INQ) MSGRPY(&PAYID)
+               MONMSG MSGID(CPF0000)
+               SNDUSRMSG MSG('Loan ID:') MSGTYPE(*INQ) MSGRPY(&LOANID)
+               MONMSG MSGID(CPF0000)
+               SNDUSRMSG MSG('Amount (packed):') MSGTYPE(*INQ) MSGRPY(&PAYAMT)
+               MONMSG MSGID(CPF0000)
+               SNDUSRMSG MSG('Payment Date YYYY-MM-DD:') +
+                         MSGTYPE(*INQ) MSGRPY(&DATE)
+               MONMSG MSGID(CPF0000)
+               CALL       PGM(PAYAPPL) +
+                          PARM(&PAYID &LOANID &PAYAMT &DATE &RETCD)
+               MONMSG     MSGID(CPF0000)
+             ENDDO
+
+             ELSE DO
+             IF         COND(&OPTION *EQ '4') THEN(DO)
+               SNDUSRMSG MSG('Customer ID:') MSGTYPE(*INQ) MSGRPY(&DATE)
+               MONMSG MSGID(CPF0000)
+               SNDUSRMSG MSG('Statement month YYYY-MM:') +
+                         MSGTYPE(*INQ) MSGRPY(&STMTMONTH)
+               MONMSG MSGID(CPF0000)
+               SNDUSRMSG MSG('Filter text (or blank):') +
+                         MSGTYPE(*INQ) MSGRPY(&FILTERTXT)
+               MONMSG MSGID(CPF0000)
+               CALL       PGM(STMTGEN) +
+                          PARM(&CUSTID &STMTMONTH &FILTERTXT)
+               MONMSG     MSGID(CPF0000)
+             ENDDO
+             ENDDO
+             ENDDO
+             ENDDO
+
+             IF         COND(&OPTION *NE 'X') THEN(GOTO CMDLBL(MAINLOOP))
+
+             ENDPGM

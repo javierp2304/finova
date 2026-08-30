@@ -1,0 +1,15 @@
+      *----------------------------------------------------------------
+      * CUSTPF  - Customer Master Physical File
+      *           Synthetic loan management application
+      *----------------------------------------------------------------
+     A                                      UNIQUE
+     A          R CUSTREC
+     A            CUSTID         7P 0       COLHDG('CUST ID')
+     A            CUSTNM        40A         COLHDG('CUSTOMER NAME')
+     A            CUSTAD        60A         COLHDG('ADDRESS')
+     A            CUSTPH        15A         COLHDG('PHONE')
+     A            CUSTST         1A         COLHDG('STATUS')
+     A*                                     A=Active  I=Inactive
+     A            CUSTDT          L         DATFMT(*ISO)
+     A*                                     Creation date
+     A          K CUSTID

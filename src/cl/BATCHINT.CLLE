@@ -1,0 +1,55 @@
+ /* BATCHINT - Nightly Batch: Calculate Accrued Interest for Active  */
+ /* Loans using LOANLF1 (access path: STATUS / CUSTID)              */
+ /* ---------------------------------------------------------------  */
+             PGM
+
+             DCLF       FILE(LOANLF1) OPNID(LN)
+
+             DCL        VAR(&LOANID)   TYPE(*DEC)  LEN(10 0)
+             DCL        VAR(&CALCDT)   TYPE(*CHAR) LEN(10)
+             DCL        VAR(&ACCRUED)  TYPE(*DEC)  LEN(15 2)
+             DCL        VAR(&TODAY)    TYPE(*CHAR) LEN(10)
+             DCL        VAR(&SYSTMDT)  TYPE(*CHAR) LEN(6)
+             DCL        VAR(&MSGCOUNT) TYPE(*DEC)  LEN(5 0)
+
+/* Obtain today's date and convert to ISO YYYY-MM-DD */
+             RTVSYSVAL  SYSVAL(QDATE) RTNVAR(&SYSTMDT)
+             MONMSG     MSGID(CPF0000)
+
+             CVTDAT     DATE(&SYSTMDT) TOVAR(&TODAY) +
+                        FROMFMT(*SYSVAL) TOFMT(*ISO) TOSEP(-)
+             MONMSG     MSGID(CPF0000)
+
+             CHGVAR     VAR(&CALCDT) VALUE(&TODAY)
+
+ /* Override and open query restricted to active loans */
+             OVRDBF     FILE(LOANLF1) SHARE(*YES)
+             MONMSG     MSGID(CPF0000)
+
+             OPNQRYF    FILE((LOANLF1)) QRYSLT('STATUS *EQ ''A''') +
+                        KEYFLD((STATUS) (CUSTID))
+             MONMSG     MSGID(CPF0000)
+
+ READLOOP:
+             RCVF       OPNID(LN)
+             MONMSG     MSGID(CPF0864) EXEC(GOTO CMDLBL(ENDLOOP))
+             MONMSG     MSGID(CPF0000)
+
+             CHGVAR     VAR(&LOANID)  VALUE(&LN_LOANID)
+
+             CALL       PGM(INTCALC) PARM(&LOANID &CALCDT &ACCRUED)
+             MONMSG     MSGID(CPF0000) EXEC(DO)
+               /* INTCALC failed for this loan; continue to next */
+               GOTO       CMDLBL(READLOOP)
+             ENDDO
+
+             GOTO       CMDLBL(READLOOP)
+
+ ENDLOOP:
+             CLOF       OPNID(LOANLF1)
+             MONMSG     MSGID(CPF0000)
+
+             DLTOVR     FILE(LOANLF1)
+             MONMSG     MSGID(CPF0000)
+
+             ENDPGM

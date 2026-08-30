@@ -1,0 +1,12 @@
+      *----------------------------------------------------------------
+      * CUSTLF1 - Logical File over CUSTPF
+      *           Access path: customer name lookup
+      *----------------------------------------------------------------
+     A          R CUSTREC                   PFILE(CUSTPF)
+     A            CUSTID
+     A            CUSTNM
+     A            CUSTAD
+     A            CUSTPH
+     A            CUSTST
+     A            CUSTDT
+     A          K CUSTNM

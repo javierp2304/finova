@@ -1,0 +1,18 @@
+      *----------------------------------------------------------------
+      * PAYMTPF - Payment History Physical File
+      *----------------------------------------------------------------
+      * LOANID has a logical business association with LOANPF.LOANID.
+      * No referential integrity constraint is defined here.
+      * PAYID is supplied by the caller; no auto-generation.
+      *----------------------------------------------------------------
+     A                                      UNIQUE
+     A          R PAYTREC
+     A            PAYID         10P 0       COLHDG('PAYMENT ID')
+     A            LOANID        10P 0       COLHDG('LOAN ID')
+     A            PAYDT           L         DATFMT(*ISO)
+     A*                                     Payment date
+     A            PAYAMT        15P 2       COLHDG('TOTAL PAYMENT')
+     A            FEEAM         15P 2       COLHDG('FEE PORTION')
+     A            INTAM         15P 2       COLHDG('INTEREST PORTION')
+     A            PRIAM         15P 2       COLHDG('PRINCIPAL PORTION')
+     A          K PAYID

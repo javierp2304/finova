@@ -1,0 +1,25 @@
+      *----------------------------------------------------------------
+      * LOANPF  - Loan Master Physical File
+      *----------------------------------------------------------------
+      * CUSTID has a logical business association with CUSTPF.CUSTID.
+      * No referential integrity constraint is defined here.
+      *----------------------------------------------------------------
+     A                                      UNIQUE
+     A          R LOANREC
+     A            LOANID        10P 0       COLHDG('LOAN ID')
+     A            CUSTID         7P 0       COLHDG('CUST ID')
+     A            PRINAM        15P 2       COLHDG('ORIG PRINCIPAL')
+     A            INTRAT         7P 4       COLHDG('ANNUAL RATE')
+     A*                                     Stored as decimal fraction
+     A*                                     0.1200 = 12.00%
+     A            TERM           3P 0       COLHDG('TERM MONTHS')
+     A            ORIGDT          L         DATFMT(*ISO)
+     A*                                     Origination date
+     A            ACCRDT          L         DATFMT(*ISO)
+     A*                                     Last accrual date
+     A            STATUS         1A         COLHDG('STATUS')
+     A*                                     A=Active P=Paid D=Defaulted
+     A            BALANC        15P 2       COLHDG('CURR BALANCE')
+     A            FEEDUE        15P 2       COLHDG('FEES DUE')
+     A            INTDUE        15P 2       COLHDG('INTEREST DUE')
+     A          K LOANID

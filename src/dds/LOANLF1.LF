@@ -1,0 +1,18 @@
+      *----------------------------------------------------------------
+      * LOANLF1 - Logical File over LOANPF
+      *           Access path: loans by status and customer
+      *----------------------------------------------------------------
+     A          R LOANREC                   PFILE(LOANPF)
+     A            LOANID
+     A            CUSTID
+     A            PRINAM
+     A            INTRAT
+     A            TERM
+     A            ORIGDT
+     A            ACCRDT
+     A            STATUS
+     A            BALANC
+     A            FEEDUE
+     A            INTDUE
+     A          K STATUS
+     A          K CUSTID
